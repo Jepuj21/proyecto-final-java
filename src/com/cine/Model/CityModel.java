@@ -2,79 +2,68 @@ package com.cine.Model;
 
 import com.cine.Data.City;
 import com.cine.Data.Coutry;
-import com.cine.Data.Entity;
-
 import java.sql.ResultSet;
-import java.sql.Date;
-import java.sql.SQLException;
 import java.util.ArrayList;
 
-public class CityModel extends EntityModel implements iORMObject {
-    private ArrayList<City> AllData;
+// Modelo ORM para gestionar ciudades
+public class CityModel extends EntityModel {
 
-    public CityModel( ){
-        super ("city", "city_id","city","country_id","country_id,city","last_update");
+    public CityModel() {
+        super("city", "city_id", "city", "city, country_id");
     }
 
+    // Obtiene todas las ciudades
+    public ArrayList<City> getAll() {
+        return mapResultSet(findAll());
+    }
 
-    @Override
-    public void Mapping(ResultSet rSet) {
-        short id;
-        String sname;
-        short ctryid;
-        String cname;
-        Date dt;
-        AllData = null;
-        AllData = new ArrayList<City>();
-        CoutryModel objPaisModel = new CoutryModel();
-        ArrayList<? extends Entity> paisListTemp = objPaisModel.Get();
-        ArrayList<Coutry> paisList = new ArrayList<>();
-        if (paisListTemp != null) {
-            for (Entity e : paisListTemp) {
-                paisList.add((Coutry) e);
-            }
-        }
-        Coutry oPais = null;
+    // Busca ciudad por ID
+    public ArrayList<City> getById(short id) {
+        return mapResultSet(findById(id));
+    }
+
+    // Busca ciudades por nombre
+    public ArrayList<City> getByName(String name) {
+        return mapResultSet(findByText(name));
+    }
+
+    // Mapea ResultSet a lista de ciudades
+    private ArrayList<City> mapResultSet(ResultSet rs) {
+        ArrayList<City> list = new ArrayList<>();
         try {
-            while (rSet.next()){
-                id = rSet.getShort("city_id");
-                sname = rSet.getString("city");
-                ctryid = rSet.getShort("country_id");
-                dt = rSet.getDate("last_update");
-                oPais = null;
-                for (Coutry p : paisList) {
-                    if (p.ID == ctryid) {
-                        oPais = p;
+            if (rs == null) return list;
+            
+            // Obtiene países para relacionar
+            CoutryModel countryModel = new CoutryModel();
+            ArrayList<Coutry> countries = countryModel.getAll();
+            countryModel.close();
+            
+            while (rs.next()) {
+                short countryId = rs.getShort("country_id");
+                String countryName = "";
+                
+                // Busca el nombre del país
+                for (Coutry c : countries) {
+                    if (c.ID == countryId) {
+                        countryName = c.Name;
                         break;
                     }
                 }
-                cname = (oPais != null) ? oPais.Name : "";
-                City objCity = new City(id, sname, ctryid, cname, dt);
-                AllData.add(objCity);
+                
+                City city = new City(
+                    rs.getShort("city_id"),
+                    rs.getString("city"),
+                    countryId,
+                    countryName,
+                    rs.getDate("last_update")
+                );
+                list.add(city);
             }
-            rSet.close();
-            objPaisModel.close();
-
-        }catch (SQLException e) {
-        super.ActionMessage = e.getMessage();
+            rs.close();
+        } catch (Exception e) {
+            message = e.getMessage();
         }
-    }
-
-    @Override
-    public ArrayList<? extends Entity> Get(){
-        Mapping(super.Find());
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<City> Get(Object id){
-        Mapping(super.Find(id));
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<City> Get(String Search){
-        Mapping(super.Find(Search));
-        return AllData;
+        return list;
     }
 }
+

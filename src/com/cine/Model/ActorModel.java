@@ -3,54 +3,49 @@ package com.cine.Model;
 import com.cine.Data.Actor;
 import com.cine.Data.Entity;
 import java.sql.ResultSet;
-import java.sql.Date;
-import java.sql.SQLException;
 import java.util.ArrayList;
 
-public class ActorModel extends EntityModel implements iORMObject{
-    private ArrayList<Actor> AllData;
+// Modelo ORM para gestionar actores
+public class ActorModel extends EntityModel {
 
-    public ActorModel( ){
-        super ("actor", "actor_id","concat(last_name,first_name)","","last_name,first_name","last_update");
+    public ActorModel() {
+        super("actor", "actor_id", "CONCAT(last_name, first_name)", "last_name, first_name");
     }
-    @Override
-    public void Mapping(ResultSet rSet) {
-        short id;
-        String firstName;
-        String lastName;
-        Date dt;
-        AllData = null;
-        AllData = new ArrayList<Actor>();
+
+    // Obtiene todos los actores
+    public ArrayList<Actor> getAll() {
+        return mapResultSet(findAll());
+    }
+
+    // Busca actor por ID
+    public ArrayList<Actor> getById(short id) {
+        return mapResultSet(findById(id));
+    }
+
+    // Busca actores por nombre
+    public ArrayList<Actor> getByName(String name) {
+        return mapResultSet(findByText(name));
+    }
+
+    // Mapea ResultSet a lista de actores
+    private ArrayList<Actor> mapResultSet(ResultSet rs) {
+        ArrayList<Actor> list = new ArrayList<>();
         try {
-            while (rSet.next()){
-                id = rSet.getShort("actor_id");
-                firstName = rSet.getString("first_name");
-                lastName = rSet.getString("last_name");
-                dt = rSet.getDate("last_update");
-                Actor objActor = new Actor(id, firstName, lastName, dt);
-                AllData.add(objActor);
+            if (rs == null) return list;
+            while (rs.next()) {
+                Actor actor = new Actor(
+                    rs.getShort("actor_id"),
+                    rs.getString("first_name"),
+                    rs.getString("last_name"),
+                    rs.getDate("last_update")
+                );
+                list.add(actor);
             }
-            rSet.close();
-        }catch (SQLException e) {
-        super.ActionMessage = e.getMessage();
+            rs.close();
+        } catch (Exception e) {
+            message = e.getMessage();
         }
-    }
-
-    @Override
-    public ArrayList<? extends Entity> Get(){
-        Mapping(super.Find());
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<Actor> Get(Object id){
-        Mapping(super.Find(id));
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<Actor> Get(String Search){
-        Mapping(super.Find(Search));
-        return AllData;
+        return list;
     }
 }
+

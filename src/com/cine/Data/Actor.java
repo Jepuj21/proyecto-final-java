@@ -2,21 +2,20 @@ package com.cine.Data;
 
 import java.sql.Date;
 
-public class Actor extends Entity{
+public class Actor extends Entity {
     public short ID;
-    public String FirsName;
+    public String FirstName;
     public String LastName;
-    public Date UpdateDate;
+    public Date LastUpdate;
 
-    public Actor(){
-
+    public Actor() {
     }
 
-    public Actor(short id, String fName, String lName, Date updt) {
+    public Actor(short id, String firstName, String lastName, Date lastUpdate) {
         this.ID = id;
-        FirsName = fName;
-        LastName = lName;
-        UpdateDate = updt;
+        this.FirstName = firstName;
+        this.LastName = lastName;
+        this.LastUpdate = lastUpdate;
     }
-
 }
+

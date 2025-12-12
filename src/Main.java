@@ -1,332 +1,522 @@
-import com.cine.Model.ActorModel;
-import com.cine.Model.CityModel;
-import com.cine.Model.CoutryModel;
-import com.cine.Data.Actor;
-import com.cine.Data.City;
-import com.cine.Data.Coutry;
-import com.cine.Data.Entity;
-
+import com.cine.Model.*;
+import com.cine.Data.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
-    private static ActorModel actorModel;
-    private static CityModel cityModel;
-    private static CoutryModel coutryModel;
-    private static Scanner scanner;
+    static Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
-        scanner = new Scanner(System.in);
-        inicializarModelos();
-        
-        boolean continuar = true;
-        while (continuar) {
-            mostrarMenu();
-            int opcion = obtenerOpcion();
+        boolean salir = false;
+        while (!salir) {
+            System.out.println("\n=== GESTION DE CINE ===");
+            System.out.println("1. Actores");
+            System.out.println("2. Ciudades");
+            System.out.println("3. Paises");
+            System.out.println("4. Peliculas");
+            System.out.println("5. Clientes");
+            System.out.println("6. Alquileres");
+            System.out.println("7. Tiendas");
+            System.out.println("8. Inventario");
+            System.out.println("9. Idiomas");
+            System.out.println("10. Salir");
+            System.out.print("Opcion: ");
             
-            switch (opcion) {
-                case 1:
-                    menuActores();
-                    break;
-                case 2:
-                    menuCiudades();
-                    break;
-                case 3:
-                    menuPaises();
-                    break;
-                case 4:
-                    continuar = false;
-                    cerrarConexiones();
-                    System.out.println("Programa finalizado.");
-                    break;
-                default:
-                    System.out.println("Opción no válida.");
+            switch (sc.nextInt()) {
+                case 1: menuActores(); break;
+                case 2: menuCiudades(); break;
+                case 3: menuPaises(); break;
+                case 4: menuPeliculas(); break;
+                case 5: menuClientes(); break;
+                case 6: menuAlquileres(); break;
+                case 7: menuTiendas(); break;
+                case 8: menuInventario(); break;
+                case 9: menuIdiomas(); break;
+                case 10: salir = true; break;
             }
+            sc.nextLine();
         }
-        scanner.close();
+        System.out.println("Hasta luego!");
+        sc.close();
     }
 
-    private static void inicializarModelos() {
-        actorModel = new ActorModel();
-        cityModel = new CityModel();
-        coutryModel = new CoutryModel();
-        
-        System.out.println("Modelos inicializados correctamente.");
-        System.out.println("\n⚠️  IMPORTANTE: Asegúrate de que:");
-        System.out.println("   1. MySQL está ejecutándose en localhost:3306");
-        System.out.println("   2. Tienes la base de datos 'sakila' creada");
-        System.out.println("   3. El usuario 'root' con contraseña vacía existe");
-        System.out.println("   4. El conector MySQL (mysql-connector-java) está en el classpath\n");
-        
-        // Verificar conexión
-        if (actorModel.getMessage() != null && actorModel.getMessage().contains("Error")) {
-            System.err.println("❌ Error de conexión: " + actorModel.getMessage());
-            System.err.println("La aplicación continuará pero las operaciones de base de datos fallarán.\n");
-        } else {
-            System.out.println("✅ Conexión a base de datos establecida.\n");
-        }
-    }
-
-    private static void mostrarMenu() {
-        System.out.println("\n========== MENU PRINCIPAL ==========");
-        System.out.println("1. Gestionar Actores");
-        System.out.println("2. Gestionar Ciudades");
-        System.out.println("3. Gestionar Países");
-        System.out.println("4. Salir");
-        System.out.print("Seleccione una opción: ");
-    }
-
-    private static void menuActores() {
-        boolean volver = false;
-        while (!volver) {
-            System.out.println("\n========== MENU ACTORES ==========");
-            System.out.println("1. Ver todos los actores");
-            System.out.println("2. Buscar actor por ID");
-            System.out.println("3. Buscar actores por nombre");
-            System.out.println("4. Volver al menú principal");
-            System.out.print("Seleccione una opción: ");
+    // ACTORES
+    static void menuActores() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nACTORES\n1. Ver todos\n2. ID\n3. Nombre\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
             
-            int opcion = obtenerOpcion();
-            switch (opcion) {
-                case 1:
-                    verTodosActores();
-                    break;
-                case 2:
-                    buscarActorPorID();
-                    break;
-                case 3:
-                    buscarActoresPorNombre();
-                    break;
-                case 4:
-                    volver = true;
-                    break;
-                default:
-                    System.out.println("Opción no válida.");
+            switch (op) {
+                case 1: mostrarActores(); break;
+                case 2: buscarActorID(); break;
+                case 3: buscarActorNombre(); break;
+                case 4: back = true; break;
             }
         }
     }
 
-    private static void menuCiudades() {
-        boolean volver = false;
-        while (!volver) {
-            System.out.println("\n========== MENU CIUDADES ==========");
-            System.out.println("1. Ver todas las ciudades");
-            System.out.println("2. Buscar ciudad por ID");
-            System.out.println("3. Buscar ciudades por nombre");
-            System.out.println("4. Volver al menú principal");
-            System.out.print("Seleccione una opción: ");
+    static void mostrarActores() {
+        ActorModel model = new ActorModel();
+        ArrayList<Actor> actores = model.getAll();
+        mostrarTablaActores(actores);
+        model.close();
+    }
+
+    static void buscarActorID() {
+        System.out.print("ID: ");
+        ActorModel model = new ActorModel();
+        mostrarTablaActores(model.getById(sc.nextShort()));
+        model.close();
+    }
+
+    static void buscarActorNombre() {
+        System.out.print("Nombre: ");
+        ActorModel model = new ActorModel();
+        mostrarTablaActores(model.getByName(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaActores(ArrayList<Actor> actores) {
+        if (!actores.isEmpty()) {
+            System.out.println("\n" + "-".repeat(65));
+            System.out.printf("%-6s %-20s %-20s%n", "ID", "NOMBRE", "APELLIDO");
+            System.out.println("-".repeat(65));
+            for (Actor a : actores) {
+                System.out.printf("%-6d %-20s %-20s%n", a.ID, a.FirstName, a.LastName);
+            }
+            System.out.println("-".repeat(65));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // CIUDADES
+    static void menuCiudades() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nCIUDADES\n1. Ver todas\n2. ID\n3. Nombre\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
             
-            int opcion = obtenerOpcion();
-            switch (opcion) {
-                case 1:
-                    verTodasCiudades();
-                    break;
-                case 2:
-                    buscarCiudadPorID();
-                    break;
-                case 3:
-                    buscarCiudadesPorNombre();
-                    break;
-                case 4:
-                    volver = true;
-                    break;
-                default:
-                    System.out.println("Opción no válida.");
+            switch (op) {
+                case 1: mostrarCiudades(); break;
+                case 2: buscarCiudadID(); break;
+                case 3: buscarCiudadNombre(); break;
+                case 4: back = true; break;
             }
         }
     }
 
-    private static void menuPaises() {
-        boolean volver = false;
-        while (!volver) {
-            System.out.println("\n========== MENU PAÍSES ==========");
-            System.out.println("1. Ver todos los países");
-            System.out.println("2. Buscar país por ID");
-            System.out.println("3. Buscar países por nombre");
-            System.out.println("4. Volver al menú principal");
-            System.out.print("Seleccione una opción: ");
+    static void mostrarCiudades() {
+        CityModel model = new CityModel();
+        ArrayList<City> ciudades = model.getAll();
+        mostrarTablaCiudades(ciudades);
+        model.close();
+    }
+
+    static void buscarCiudadID() {
+        System.out.print("ID: ");
+        CityModel model = new CityModel();
+        mostrarTablaCiudades(model.getById(sc.nextShort()));
+        model.close();
+    }
+
+    static void buscarCiudadNombre() {
+        System.out.print("Nombre: ");
+        CityModel model = new CityModel();
+        mostrarTablaCiudades(model.getByName(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaCiudades(ArrayList<City> ciudades) {
+        if (!ciudades.isEmpty()) {
+            System.out.println("\n" + "-".repeat(65));
+            System.out.printf("%-6s %-25s %-30s%n", "ID", "CIUDAD", "PAIS");
+            System.out.println("-".repeat(65));
+            for (City c : ciudades) {
+                System.out.printf("%-6d %-25s %-30s%n", c.ID, c.Name, c.CountryName);
+            }
+            System.out.println("-".repeat(65));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // PAISES
+    static void menuPaises() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nPAISES\n1. Ver todos\n2. ID\n3. Nombre\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
             
-            int opcion = obtenerOpcion();
-            switch (opcion) {
-                case 1:
-                    verTodosPaises();
-                    break;
-                case 2:
-                    buscarPaisPorID();
-                    break;
-                case 3:
-                    buscarPaisesPorNombre();
-                    break;
-                case 4:
-                    volver = true;
-                    break;
-                default:
-                    System.out.println("Opción no válida.");
+            switch (op) {
+                case 1: mostrarPaises(); break;
+                case 2: buscarPaisID(); break;
+                case 3: buscarPaisNombre(); break;
+                case 4: back = true; break;
             }
         }
     }
 
-    // MÉTODOS PARA ACTORES
-    private static void verTodosActores() {
-        ArrayList<? extends Entity> actores = actorModel.Get();
-        if (actorModel.getMessage() != null && actorModel.getMessage().contains("Error")) {
-            System.err.println("\n❌ " + actorModel.getMessage());
-            return;
-        }
-        if (actores == null || actores.isEmpty()) {
-            System.out.println("No hay actores disponibles.");
-            return;
-        }
-        System.out.println("\n========== LISTA DE ACTORES ==========");
-        System.out.printf("%-5s %-20s %-20s %s\n", "ID", "Nombre", "Apellido", "Última Actualización");
-        System.out.println("-----------------------------------------------------------");
-        for (Entity e : actores) {
-            Actor actor = (Actor) e;
-            System.out.printf("%-5d %-20s %-20s %s\n", actor.ID, actor.FirsName, actor.LastName, actor.UpdateDate);
-        }
+    static void mostrarPaises() {
+        CoutryModel model = new CoutryModel();
+        ArrayList<Coutry> paises = model.getAll();
+        mostrarTablaPaises(paises);
+        model.close();
     }
 
-    private static void buscarActorPorID() {
-        System.out.print("Ingrese el ID del actor: ");
-        short id = scanner.nextShort();
-        ArrayList<? extends Entity> resultado = actorModel.Get(id);
-        if (resultado != null && !resultado.isEmpty()) {
-            Actor actor = (Actor) resultado.get(0);
-            System.out.println("\nActor encontrado:");
-            System.out.printf("ID: %d\nNombre: %s\nApellido: %s\nÚltima Actualización: %s\n", 
-                actor.ID, actor.FirsName, actor.LastName, actor.UpdateDate);
-        } else {
-            System.out.println("Actor no encontrado.");
-        }
+    static void buscarPaisID() {
+        System.out.print("ID: ");
+        CoutryModel model = new CoutryModel();
+        mostrarTablaPaises(model.getById(sc.nextShort()));
+        model.close();
     }
 
-    private static void buscarActoresPorNombre() {
-        System.out.print("Ingrese el nombre o apellido a buscar: ");
-        scanner.nextLine();
-        String busqueda = scanner.nextLine();
-        ArrayList<? extends Entity> resultado = actorModel.Get(busqueda);
-        if (resultado != null && !resultado.isEmpty()) {
-            System.out.println("\n========== RESULTADOS DE BÚSQUEDA ==========");
-            System.out.printf("%-5s %-20s %-20s %s\n", "ID", "Nombre", "Apellido", "Última Actualización");
-            System.out.println("-----------------------------------------------------------");
-            for (Entity e : resultado) {
-                Actor actor = (Actor) e;
-                System.out.printf("%-5d %-20s %-20s %s\n", actor.ID, actor.FirsName, actor.LastName, actor.UpdateDate);
+    static void buscarPaisNombre() {
+        System.out.print("Nombre: ");
+        CoutryModel model = new CoutryModel();
+        mostrarTablaPaises(model.getByName(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaPaises(ArrayList<Coutry> paises) {
+        if (!paises.isEmpty()) {
+            System.out.println("\n" + "-".repeat(65));
+            System.out.printf("%-6s %-55s%n", "ID", "PAIS");
+            System.out.println("-".repeat(65));
+            for (Coutry p : paises) {
+                System.out.printf("%-6d %-55s%n", p.ID, p.Name);
             }
+            System.out.println("-".repeat(65));
         } else {
-            System.out.println("No se encontraron actores.");
+            System.out.println("Sin resultados");
         }
     }
 
-    // MÉTODOS PARA CIUDADES
-    private static void verTodasCiudades() {
-        ArrayList<? extends Entity> ciudades = cityModel.Get();
-        if (ciudades == null || ciudades.isEmpty()) {
-            System.out.println("No hay ciudades disponibles.");
-            return;
-        }
-        System.out.println("\n========== LISTA DE CIUDADES ==========");
-        System.out.printf("%-5s %-30s %-30s %s\n", "ID", "Ciudad", "País", "Última Actualización");
-        System.out.println("-----------------------------------------------------------");
-        for (Entity e : ciudades) {
-            City city = (City) e;
-            System.out.printf("%-5d %-30s %-30s %s\n", city.ID, city.Name, city.CoutryName, city.UpdateDate);
-        }
-    }
-
-    private static void buscarCiudadPorID() {
-        System.out.print("Ingrese el ID de la ciudad: ");
-        short id = scanner.nextShort();
-        ArrayList<? extends Entity> resultado = cityModel.Get(id);
-        if (resultado != null && !resultado.isEmpty()) {
-            City city = (City) resultado.get(0);
-            System.out.println("\nCiudad encontrada:");
-            System.out.printf("ID: %d\nCiudad: %s\nPaís: %s\nÚltima Actualización: %s\n", 
-                city.ID, city.Name, city.CoutryName, city.UpdateDate);
-        } else {
-            System.out.println("Ciudad no encontrada.");
-        }
-    }
-
-    private static void buscarCiudadesPorNombre() {
-        System.out.print("Ingrese el nombre de la ciudad a buscar: ");
-        scanner.nextLine();
-        String busqueda = scanner.nextLine();
-        ArrayList<? extends Entity> resultado = cityModel.Get(busqueda);
-        if (resultado != null && !resultado.isEmpty()) {
-            System.out.println("\n========== RESULTADOS DE BÚSQUEDA ==========");
-            System.out.printf("%-5s %-30s %-30s %s\n", "ID", "Ciudad", "País", "Última Actualización");
-            System.out.println("-----------------------------------------------------------");
-            for (Entity e : resultado) {
-                City city = (City) e;
-                System.out.printf("%-5d %-30s %-30s %s\n", city.ID, city.Name, city.CoutryName, city.UpdateDate);
+    // PELICULAS
+    static void menuPeliculas() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nPELICULAS\n1. Ver todas\n2. ID\n3. Titulo\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarPeliculas(); break;
+                case 2: buscarPeliculaID(); break;
+                case 3: buscarPeliculaTitulo(); break;
+                case 4: back = true; break;
             }
-        } else {
-            System.out.println("No se encontraron ciudades.");
         }
     }
 
-    // MÉTODOS PARA PAÍSES
-    private static void verTodosPaises() {
-        ArrayList<? extends Entity> paises = coutryModel.Get();
-        if (paises == null || paises.isEmpty()) {
-            System.out.println("No hay países disponibles.");
-            return;
-        }
-        System.out.println("\n========== LISTA DE PAÍSES ==========");
-        System.out.printf("%-5s %-40s %s\n", "ID", "País", "Última Actualización");
-        System.out.println("---------------------------------------------------");
-        for (Entity e : paises) {
-            Coutry pais = (Coutry) e;
-            System.out.printf("%-5d %-40s %s\n", pais.ID, pais.Name, pais.UpdateDate);
-        }
+    static void mostrarPeliculas() {
+        FilmModel model = new FilmModel();
+        ArrayList<Film> peliculas = model.getAll();
+        mostrarTablaPeliculas(peliculas);
+        model.close();
     }
 
-    private static void buscarPaisPorID() {
-        System.out.print("Ingrese el ID del país: ");
-        short id = scanner.nextShort();
-        ArrayList<? extends Entity> resultado = coutryModel.Get(id);
-        if (resultado != null && !resultado.isEmpty()) {
-            Coutry pais = (Coutry) resultado.get(0);
-            System.out.println("\nPaís encontrado:");
-            System.out.printf("ID: %d\nPaís: %s\nÚltima Actualización: %s\n", 
-                pais.ID, pais.Name, pais.UpdateDate);
-        } else {
-            System.out.println("País no encontrado.");
-        }
+    static void buscarPeliculaID() {
+        System.out.print("ID: ");
+        FilmModel model = new FilmModel();
+        mostrarTablaPeliculas(model.getById(sc.nextShort()));
+        model.close();
     }
 
-    private static void buscarPaisesPorNombre() {
-        System.out.print("Ingrese el nombre del país a buscar: ");
-        scanner.nextLine();
-        String busqueda = scanner.nextLine();
-        ArrayList<? extends Entity> resultado = coutryModel.Get(busqueda);
-        if (resultado != null && !resultado.isEmpty()) {
-            System.out.println("\n========== RESULTADOS DE BÚSQUEDA ==========");
-            System.out.printf("%-5s %-40s %s\n", "ID", "País", "Última Actualización");
-            System.out.println("---------------------------------------------------");
-            for (Entity e : resultado) {
-                Coutry pais = (Coutry) e;
-                System.out.printf("%-5d %-40s %s\n", pais.ID, pais.Name, pais.UpdateDate);
+    static void buscarPeliculaTitulo() {
+        System.out.print("Titulo: ");
+        FilmModel model = new FilmModel();
+        mostrarTablaPeliculas(model.getByTitle(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaPeliculas(ArrayList<Film> peliculas) {
+        if (!peliculas.isEmpty()) {
+            System.out.println("\n" + "-".repeat(90));
+            System.out.printf("%-6s %-30s %-6s %-8s %-12s%n", "ID", "TITULO", "ANIO", "MINUTOS", "PRECIO");
+            System.out.println("-".repeat(90));
+            for (Film f : peliculas) {
+                System.out.printf("%-6d %-30s %-6d %-8d $%-11.2f%n", f.ID, f.Title, f.ReleaseYear, f.Length, f.RentalRate);
             }
+            System.out.println("-".repeat(90));
         } else {
-            System.out.println("No se encontraron países.");
+            System.out.println("Sin resultados");
         }
     }
 
-    private static int obtenerOpcion() {
-        try {
-            return scanner.nextInt();
-        } catch (Exception e) {
-            scanner.nextLine();
-            return -1;
+    // CLIENTES
+    static void menuClientes() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nCLIENTES\n1. Ver todos\n2. ID\n3. Nombre\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarClientes(); break;
+                case 2: buscarClienteID(); break;
+                case 3: buscarClienteNombre(); break;
+                case 4: back = true; break;
+            }
         }
     }
 
-    private static void cerrarConexiones() {
-        System.out.println("Cerrando conexiones...");
-        actorModel.close();
-        cityModel.close();
-        coutryModel.close();
+    static void mostrarClientes() {
+        CustomerModel model = new CustomerModel();
+        ArrayList<Customer> clientes = model.getAll();
+        mostrarTablaClientes(clientes);
+        model.close();
+    }
+
+    static void buscarClienteID() {
+        System.out.print("ID: ");
+        CustomerModel model = new CustomerModel();
+        mostrarTablaClientes(model.getById(sc.nextInt()));
+        model.close();
+    }
+
+    static void buscarClienteNombre() {
+        System.out.print("Nombre: ");
+        CustomerModel model = new CustomerModel();
+        mostrarTablaClientes(model.getByName(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaClientes(ArrayList<Customer> clientes) {
+        if (!clientes.isEmpty()) {
+            System.out.println("\n" + "-".repeat(80));
+            System.out.printf("%-6s %-20s %-20s %-25s %-6s%n", "ID", "NOMBRE", "APELLIDO", "EMAIL", "ACTIVO");
+            System.out.println("-".repeat(80));
+            for (Customer c : clientes) {
+                System.out.printf("%-6d %-20s %-20s %-25s %-6s%n", c.ID, c.FirstName, c.LastName, c.Email, c.Active ? "Si" : "No");
+            }
+            System.out.println("-".repeat(80));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // ALQUILERES
+    static void menuAlquileres() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nALQUILERES\n1. Ver todos\n2. ID\n3. Por fecha\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarAlquileres(); break;
+                case 2: buscarAlquilerID(); break;
+                case 3: buscarAlquilerFecha(); break;
+                case 4: back = true; break;
+            }
+        }
+    }
+
+    static void mostrarAlquileres() {
+        RentalModel model = new RentalModel();
+        ArrayList<Rental> alquileres = model.getAll();
+        mostrarTablaAlquileres(alquileres);
+        model.close();
+    }
+
+    static void buscarAlquilerID() {
+        System.out.print("ID: ");
+        RentalModel model = new RentalModel();
+        mostrarTablaAlquileres(model.getById(sc.nextInt()));
+        model.close();
+    }
+
+    static void buscarAlquilerFecha() {
+        System.out.print("Fecha (YYYY-MM-DD): ");
+        RentalModel model = new RentalModel();
+        mostrarTablaAlquileres(model.getByDate(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaAlquileres(ArrayList<Rental> alquileres) {
+        if (!alquileres.isEmpty()) {
+            System.out.println("\n" + "-".repeat(80));
+            System.out.printf("%-8s %-12s %-10s %-12s %-8s%n", "ID", "CLIENTE", "INVENTARIO", "DEVOLUCION", "STAFF");
+            System.out.println("-".repeat(80));
+            for (Rental r : alquileres) {
+                String retorno = r.ReturnDate != null ? r.ReturnDate.toString() : "PENDIENTE";
+                System.out.printf("%-8d %-12d %-10d %-12s %-8d%n", r.ID, r.CustomerID, r.InventoryID, retorno, r.StaffID);
+            }
+            System.out.println("-".repeat(80));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // TIENDAS
+    static void menuTiendas() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nTIENDAS\n1. Ver todas\n2. ID\n3. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarTiendas(); break;
+                case 2: buscarTiendaID(); break;
+                case 3: back = true; break;
+            }
+        }
+    }
+
+    static void mostrarTiendas() {
+        StoreModel model = new StoreModel();
+        ArrayList<Store> tiendas = model.getAll();
+        mostrarTablaTiendas(tiendas);
+        model.close();
+    }
+
+    static void buscarTiendaID() {
+        System.out.print("ID: ");
+        StoreModel model = new StoreModel();
+        mostrarTablaTiendas(model.getById(sc.nextByte()));
+        model.close();
+    }
+
+    static void mostrarTablaTiendas(ArrayList<Store> tiendas) {
+        if (!tiendas.isEmpty()) {
+            System.out.println("\n" + "-".repeat(50));
+            System.out.printf("%-6s %-20s %-20s%n", "ID", "GERENTE", "DIRECCION");
+            System.out.println("-".repeat(50));
+            for (Store s : tiendas) {
+                System.out.printf("%-6d %-20d %-20d%n", s.ID, s.ManagerStaffID, s.AddressID);
+            }
+            System.out.println("-".repeat(50));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // INVENTARIO
+    static void menuInventario() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nINVENTARIO\n1. Ver todo\n2. ID\n3. Por pelicula\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarInventario(); break;
+                case 2: buscarInventarioID(); break;
+                case 3: buscarInventarioPelicula(); break;
+                case 4: back = true; break;
+            }
+        }
+    }
+
+    static void mostrarInventario() {
+        InventoryModel model = new InventoryModel();
+        ArrayList<Inventory> inventario = model.getAll();
+        mostrarTablaInventario(inventario);
+        model.close();
+    }
+
+    static void buscarInventarioID() {
+        System.out.print("ID: ");
+        InventoryModel model = new InventoryModel();
+        mostrarTablaInventario(model.getById(sc.nextInt()));
+        model.close();
+    }
+
+    static void buscarInventarioPelicula() {
+        System.out.print("ID Pelicula: ");
+        InventoryModel model = new InventoryModel();
+        mostrarTablaInventario(model.getByFilmId(sc.nextShort()));
+        model.close();
+    }
+
+    static void mostrarTablaInventario(ArrayList<Inventory> inventario) {
+        if (!inventario.isEmpty()) {
+            System.out.println("\n" + "-".repeat(50));
+            System.out.printf("%-8s %-10s %-10s%n", "ID", "PELICULA", "TIENDA");
+            System.out.println("-".repeat(50));
+            for (Inventory i : inventario) {
+                System.out.printf("%-8d %-10d %-10d%n", i.ID, i.FilmID, i.StoreID);
+            }
+            System.out.println("-".repeat(50));
+        } else {
+            System.out.println("Sin resultados");
+        }
+    }
+
+    // IDIOMAS
+    static void menuIdiomas() {
+        sc.nextLine();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\nIDIONAS\n1. Ver todos\n2. ID\n3. Nombre\n4. Atras");
+            System.out.print("Opcion: ");
+            int op = sc.nextInt();
+            sc.nextLine();
+            
+            switch (op) {
+                case 1: mostrarIdiomas(); break;
+                case 2: buscarIdiomaID(); break;
+                case 3: buscarIdiomaNombre(); break;
+                case 4: back = true; break;
+            }
+        }
+    }
+
+    static void mostrarIdiomas() {
+        LanguageModel model = new LanguageModel();
+        ArrayList<Language> idiomas = model.getAll();
+        mostrarTablaIdiomas(idiomas);
+        model.close();
+    }
+
+    static void buscarIdiomaID() {
+        System.out.print("ID: ");
+        LanguageModel model = new LanguageModel();
+        mostrarTablaIdiomas(model.getById(sc.nextByte()));
+        model.close();
+    }
+
+    static void buscarIdiomaNombre() {
+        System.out.print("Nombre: ");
+        LanguageModel model = new LanguageModel();
+        mostrarTablaIdiomas(model.getByName(sc.nextLine()));
+        model.close();
+    }
+
+    static void mostrarTablaIdiomas(ArrayList<Language> idiomas) {
+        if (!idiomas.isEmpty()) {
+            System.out.println("\n" + "-".repeat(40));
+            System.out.printf("%-6s %-30s%n", "ID", "IDIOMA");
+            System.out.println("-".repeat(40));
+            for (Language l : idiomas) {
+                System.out.printf("%-6d %-30s%n", l.ID, l.Name);
+            }
+            System.out.println("-".repeat(40));
+        } else {
+            System.out.println("Sin resultados");
+        }
     }
 }
+

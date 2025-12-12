@@ -1,55 +1,49 @@
 package com.cine.Model;
 
 import com.cine.Data.Coutry;
-import com.cine.Data.Entity;
 import java.sql.ResultSet;
-import java.sql.Date;
-import java.sql.SQLException;
 import java.util.ArrayList;
 
-public class CoutryModel extends EntityModel implements iORMObject {
-    private ArrayList<Coutry> AllData;
+// Modelo ORM para gestionar países
+public class CoutryModel extends EntityModel {
 
-    public CoutryModel( ){
-        super ("country", "country_id","country","","country","last_update");
+    public CoutryModel() {
+        super("country", "country_id", "country", "country");
     }
 
-    @Override
-    public void Mapping(ResultSet rSet) {
-        short id;
-        String name;
-        Date dt;
-        AllData = null;
-        AllData = new ArrayList<Coutry>();
+    // Obtiene todos los países
+    public ArrayList<Coutry> getAll() {
+        return mapResultSet(findAll());
+    }
+
+    // Busca país por ID
+    public ArrayList<Coutry> getById(short id) {
+        return mapResultSet(findById(id));
+    }
+
+    // Busca países por nombre
+    public ArrayList<Coutry> getByName(String name) {
+        return mapResultSet(findByText(name));
+    }
+
+    // Mapea ResultSet a lista de países
+    private ArrayList<Coutry> mapResultSet(ResultSet rs) {
+        ArrayList<Coutry> list = new ArrayList<>();
         try {
-            while (rSet.next()){
-                id = rSet.getShort("country_id");
-                name = rSet.getString("country");
-                dt = rSet.getDate("last_update");
-                Coutry objCoutry = new Coutry(id, name, dt);
-                AllData.add(objCoutry);
+            if (rs == null) return list;
+            while (rs.next()) {
+                Coutry country = new Coutry(
+                    rs.getShort("country_id"),
+                    rs.getString("country"),
+                    rs.getDate("last_update")
+                );
+                list.add(country);
             }
-            rSet.close();
-        }catch (SQLException e) {
-        super.ActionMessage = e.getMessage();
+            rs.close();
+        } catch (Exception e) {
+            message = e.getMessage();
         }
-    }
-
-    @Override
-    public ArrayList<? extends Entity> Get(){
-        Mapping(super.Find());
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<Coutry> Get(Object id){
-        Mapping(super.Find(id));
-        return AllData;
-    }
-
-    @Override
-    public ArrayList<Coutry> Get(String Search){
-        Mapping(super.Find(Search));
-        return AllData;
+        return list;
     }
 }
+
